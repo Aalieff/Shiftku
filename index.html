@@ -4,185 +4,320 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
     <title>ShiftKu App</title>
-    
+
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ShiftKu">
-    <meta name="theme-color" content="#0d9488">
+    <meta name="theme-color" content="#0b1120">
     <link rel="apple-touch-icon" href="img/icon.png">
-    
-    <!-- Tailwind CSS CDN -->
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        * { box-sizing: border-box; }
         html, body {
             min-height: 100vh;
-            font-family: 'Space Grotesk', system-ui, sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background-color: #0b1120;
+            color: #f1f5f9;
             -webkit-tap-highlight-color: transparent;
             margin: 0;
             padding: 0;
         }
 
-        .fade-in { animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-        .theme-transition { transition: background-color 0.4s ease, color 0.4s ease; }
-
-        button { transition: transform 0.15s ease-out; }
-        button:active { transform: scale(0.95); }
-
-        .calendar-cell { 
-            aspect-ratio: 1; 
-            transition: all 0.12s ease; 
+        .fade-in { animation: fadeIn 0.22s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .calendar-cell:active { transform: scale(0.92); }
 
-        .badge-pagi { background: #0d9488; color: white; }
-        .badge-malam { background: #1e3a5f; color: white; }
-        .badge-off { background: #e8635a; color: white; }
-        .badge-cuti { background: #8b5cf6; color: white; }
+        button:active { transform: scale(0.95); }
+        button { transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
 
-        .select-glass {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .select-dark {
+            background-color: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
             border-radius: 9999px;
-            padding: 0.3rem 1.8rem 0.3rem 0.8rem;
+            padding: 0.35rem 1.75rem 0.35rem 0.8rem;
             font-weight: 700;
-            font-size: 0.75rem;
-            color: white;
+            font-size: 0.72rem;
+            color: #f8fafc;
             outline: none;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 0.6rem center;
-            background-size: 0.75rem;
+            background-position: right 0.55rem center;
+            background-size: 0.72rem;
             cursor: pointer;
         }
 
-        .scroll-hidden::-webkit-scrollbar { display: none; }
-        .scroll-hidden { scrollbar-width: none; }
+        .calendar-cell {
+            aspect-ratio: 1;
+        }
     </style>
 </head>
 
-<body id="appBody" class="text-slate-800 theme-transition bg-[#0d9488] min-h-screen select-none relative">
+<body class="min-h-screen select-none relative overflow-x-hidden">
 
-<!-- Toast Notification Container -->
-<div id="toastNotification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4">
-    <div id="toastIcon" class="text-teal-400 text-lg">
+<!-- Ambient Glow Background -->
+<div id="ambientGlow" class="pointer-events-none fixed -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[240px] rounded-full blur-[110px] opacity-25 bg-teal-500 transition-colors duration-500 z-0"></div>
+
+<!-- Toast Notification -->
+<div id="toastNotification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm glass-panel text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4">
+    <div id="toastIcon" class="text-teal-400 text-base">
         <i class="fa-solid fa-circle-check"></i>
     </div>
-    <div id="toastMessage" class="text-xs font-semibold flex-1"></div>
+    <div id="toastMessage" class="text-xs font-semibold flex-1 leading-snug"></div>
 </div>
 
-<!-- Wrapper Utama Mobile Full-Width -->
-<div class="w-full max-w-md mx-auto min-h-screen flex flex-col pt-3">
-
-    <!-- Top Bar: Tab Switcher (Kalender & Cuti) & Shift Selector -->
-    <div class="px-3 mb-3 flex items-center justify-between text-white z-10 gap-2">
-        <div class="flex items-center gap-1 bg-white/15 backdrop-blur-md p-1 rounded-2xl">
-            <button id="tabCalendarBtn" onclick="switchTab('calendar')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-800 shadow-sm whitespace-nowrap">
-                <i class="fa-solid fa-calendar-days mr-1"></i> Kalender
-            </button>
-            <button id="tabLeaveBtn" onclick="switchTab('leave')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition text-white hover:bg-white/10 whitespace-nowrap">
-                <i class="fa-solid fa-plane-departure mr-1"></i> Cuti
+<!-- Modal Login HRIS -->
+<div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeLoginModal()">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl fade-in">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 text-teal-400 flex items-center justify-center">
+                    <i class="fa-solid fa-fingerprint text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">Sinkronisasi Absensi & Gaji</h3>
+                    <p class="text-[11px] text-slate-400">Masuk untuk memuat data kehadiran</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
-        <select id="shiftSelect" class="select-glass">
-            <option value="A" class="text-slate-800">SHIFT A</option>
-            <option value="B" class="text-slate-800">SHIFT B</option>
-            <option value="C" class="text-slate-800">SHIFT C</option>
-        </select>
-    </div>
+        <div id="loginErrorBox" class="hidden mb-3 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
 
-    <!-- Navigation Bulan (Tab Kalender) -->
-    <div id="monthNav" class="px-4 flex items-center justify-between text-white mb-3">
-        <button id="prevBtn" aria-label="Bulan Sebelumnya" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/15 active:scale-95 transition backdrop-blur-sm">
-            <i class="fa-solid fa-chevron-left text-xs"></i>
-        </button>
-
-        <div id="monthYear" class="text-base font-bold tracking-widest uppercase"></div>
-
-        <button id="nextBtn" aria-label="Bulan Berikutnya" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/15 active:scale-95 transition backdrop-blur-sm">
-            <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
-    </div>
-
-    <!-- Sheet Konten Utama -->
-    <div class="bg-slate-50 rounded-t-[30px] flex-1 flex flex-col justify-between relative mt-5 shadow-[0_-10px_30px_rgba(0,0,0,0.12)]">
-
-        <!-- TAB 1: KALENDER UTAMA -->
-        <div id="calendarTab" class="flex flex-col relative w-full h-full flex-1 justify-between">
+        <form id="hrisLoginForm" class="flex flex-col gap-3">
             <div>
-                <!-- Hero Card (Hari Ini) -->
-                <div id="todayCard" class="mx-4 -mt-6 rounded-2xl px-4 py-3 shadow-md border-2 border-white flex items-center justify-between z-20 theme-transition min-h-[80px] overflow-hidden"></div>
-
-                <div class="pt-4 px-3 flex flex-col w-full gap-3">
-                    <!-- Header Nama Hari -->
-                    <div id="daysName" class="grid grid-cols-7 gap-1 text-center text-slate-400 font-bold text-[11px] tracking-wider"></div>
-                    
-                    <!-- Grid Tanggal -->
-                    <div id="calendarDates" class="grid grid-cols-7 gap-1.5 fade-in text-slate-700 w-full"></div>
-                </div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">NIK / Username</label>
+                <input type="text" id="loginNik" required placeholder="Contoh: SII230421101" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white placeholder-slate-600 outline-none focus:border-teal-500">
             </div>
+            <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Password</label>
+                <input type="password" id="loginPass" required placeholder="Masukkan password" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white placeholder-slate-600 outline-none focus:border-teal-500">
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 py-2.5 rounded-xl font-extrabold text-xs shadow-lg shadow-teal-500/20 mt-1 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-right-to-bracket"></i> Masuk & Muat Data
+            </button>
+        </form>
+    </div>
+</div>
 
-            <!-- Card Libur & SPL (Nempel Bawah) -->
-            <div class="mt-6 px-3 pb-4">
-                <div class="bg-white rounded-2xl p-3.5 flex flex-col border border-slate-200/80 shadow-md">
-                    <div class="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-2 flex items-center justify-between">
-                        <span class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-umbrella-beach text-[#0d9488]"></i> Libur Nasional & SPL Bulan Ini
-                        </span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
-                    </div>
-                    <div id="holidayList" class="flex flex-col gap-2"></div>
-                </div>
+<!-- Main Container -->
+<div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative z-10 pb-24">
+
+    <!-- Top Header -->
+    <header class="px-4 pt-4 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 font-extrabold text-xs">
+                S
+            </div>
+            <div>
+                <div class="text-sm font-extrabold tracking-tight text-white leading-none">ShiftKu</div>
+                <div id="headerSub" class="text-[10px] font-medium text-slate-400 mt-0.5">Jadwal & Cuti</div>
             </div>
         </div>
 
-        <!-- TAB 2: PLANNER CUTI -->
-        <div id="leaveTab" class="hidden pt-6 px-4 flex flex-col fade-in w-full pb-8">
-            <h2 class="text-base font-bold text-slate-800 mb-0.5 flex items-center gap-2">
-                <i class="fa-solid fa-calculator text-[#0d9488]"></i> Planner & Pengajuan Cuti
+        <div class="flex items-center gap-2">
+            <select id="shiftSelect" class="select-dark">
+                <option value="A">SHIFT A</option>
+                <option value="B">SHIFT B</option>
+                <option value="C">SHIFT C</option>
+            </select>
+
+            <button id="authTopBtn" type="button" onclick="handleAuthBtnClick()" aria-label="Login HRIS" title="Login Slip & Absensi" class="w-8 h-8 rounded-full bg-slate-800/85 border border-slate-700/80 hover:border-teal-500/50 flex items-center justify-center text-slate-200 text-xs relative">
+                <i id="authTopIcon" class="fa-solid fa-right-to-bracket"></i>
+                <span id="authOnlineDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- TAB 1: KALENDER -->
+    <main id="calendarTab" class="px-4 pt-2 flex flex-col gap-3.5 fade-in">
+        <!-- Hero Today Bento Card -->
+        <section id="todayCard" class="rounded-3xl p-4 border transition-all duration-300"></section>
+
+        <!-- Month Switcher -->
+        <div class="flex items-center justify-between px-1">
+            <button id="prevBtn" aria-label="Bulan Sebelumnya" class="w-9 h-9 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-300 text-xs">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div id="monthYear" class="text-sm font-extrabold tracking-wider uppercase text-white"></div>
+            <button id="nextBtn" aria-label="Bulan Berikutnya" class="w-9 h-9 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-300 text-xs">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Calendar Grid Card -->
+        <section class="bg-slate-900/90 border border-slate-800/90 rounded-3xl p-3 shadow-xl">
+            <div id="daysName" class="grid grid-cols-7 gap-1 text-center text-slate-500 font-bold text-[10px] uppercase tracking-wider mb-2"></div>
+            <div id="calendarDates" class="grid grid-cols-7 gap-1.5"></div>
+
+            <!-- Selected Date Inspector Bar -->
+            <div id="selectedDateBar" class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs px-1"></div>
+        </section>
+
+        <!-- Libur Nasional & SPL Card -->
+        <section class="bg-slate-900/90 border border-slate-800/90 rounded-3xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-star text-rose-400"></i> Libur & SPL Bulan Ini
+                </span>
+                <span class="text-[10px] text-slate-500 font-semibold">Sesuai holidays.json</span>
+            </div>
+            <div id="holidayList" class="flex flex-col gap-2"></div>
+        </section>
+    </main>
+
+    <!-- TAB 2: CUTI -->
+    <section id="leaveTab" class="hidden px-4 pt-2 flex flex-col gap-3.5 fade-in">
+        <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-plane-departure text-teal-400"></i> Planner Cuti
             </h2>
-            <p class="text-xs text-slate-500 mb-3">Hitung akhir cuti dan hari pertama masuk kerja secara otomatis.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Hitung tanggal selesai dan jadwal masuk pertama otomatis.</p>
+        </div>
 
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-3 mb-4">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Jenis Cuti</label>
-                    <select id="leaveType" onchange="toggleLeaveDurationInput()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#0d9488]">
-                        <option value="family">Family Visit (14 Hari)</option>
-                        <option value="annual">Cuti Tahunan (1-6 Hari)</option>
-                    </select>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 flex flex-col gap-3">
+            <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Jenis Cuti</label>
+                <select id="leaveType" onchange="toggleLeaveDurationInput()" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-teal-500">
+                    <option value="family">Family Visit (14 Hari)</option>
+                    <option value="annual">Cuti Tahunan (1–6 Hari)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Tanggal Mulai</label>
+                <input type="date" id="inputLeaveStartDate" required class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-teal-500">
+            </div>
+
+            <div id="annualDurationContainer" class="hidden">
+                <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Durasi (Hari)</label>
+                <input type="number" id="inputLeaveDuration" min="1" max="6" value="1" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-teal-500">
+            </div>
+
+            <button onclick="calculateAndSaveLeave()" class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 py-2.5 rounded-xl font-extrabold text-xs shadow-lg shadow-teal-500/15 mt-1">
+                <i class="fa-solid fa-plus mr-1"></i> Simpan ke Kalender
+            </button>
+        </div>
+
+        <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Cuti Tersimpan</div>
+            <div id="activeLeaveList" class="flex flex-col gap-2.5"></div>
+        </div>
+    </section>
+
+    <!-- TAB 3: GAJI & ABSENSI -->
+    <section id="payrollTab" class="hidden px-4 pt-2 flex flex-col gap-3.5 fade-in">
+        <!-- User Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 text-teal-400 flex items-center justify-center text-sm shrink-0">
+                    <i class="fa-solid fa-id-badge"></i>
                 </div>
-
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Tanggal Mulai Cuti</label>
-                    <input type="date" id="inputLeaveStartDate" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#0d9488]">
+                <div class="min-w-0">
+                    <div id="hrisUserName" class="text-xs font-extrabold text-white truncate">-</div>
+                    <div id="hrisUserNik" class="text-[10px] text-slate-400 font-semibold">-</div>
                 </div>
+            </div>
+            <button type="button" onclick="logoutHris()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold flex items-center gap-1">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
 
-                <div id="annualDurationContainer" class="hidden">
-                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">Durasi (Hari)</label>
-                    <input type="number" id="inputLeaveDuration" min="1" max="6" value="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#0d9488]">
-                </div>
-
-                <button onclick="calculateAndSaveLeave()" class="w-full bg-[#0d9488] text-white py-2.5 rounded-xl font-bold text-xs shadow-md active:scale-95 transition mt-1">
-                    <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan & Pasang Di Kalender
+        <!-- Periode Switcher -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-3.5">
+            <div class="flex items-center justify-between gap-1.5">
+                <button type="button" onclick="shiftPeriode(-1)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <input id="periodeInput" type="month" onchange="onPeriodeChange(this.value)" class="flex-1 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 text-xs font-bold text-white text-center outline-none focus:border-teal-500">
+                <button type="button" onclick="shiftPeriode(1)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button type="button" onclick="loadPeriode()" aria-label="Muat Ulang" class="w-8 h-8 rounded-xl bg-teal-500 text-slate-950 flex items-center justify-center text-xs font-bold">
+                    <i class="fa-solid fa-rotate"></i>
                 </button>
             </div>
-
-            <span class="text-xs font-bold text-slate-700 mb-2 block">Cuti Terdaftar</span>
-            <div id="activeLeaveList" class="flex flex-col gap-2 pb-4"></div>
+            <div id="rangeInfo" class="text-[11px] text-slate-400 font-medium text-center mt-2"></div>
         </div>
 
-    </div>
+        <!-- Rekap Bento -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4">
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-simple text-teal-400"></i> Ringkasan Kehadiran
+            </div>
+            <div id="rekapBox" class="text-xs text-slate-400">Memuat data...</div>
+        </div>
+
+        <!-- Estimasi Gaji -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4">
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-wallet text-teal-400"></i> Estimasi Gaji Bersih
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Pot. Sakit / Hari</label>
+                    <input id="potSakitPerHariInput" type="number" value="0" oninput="renderEstimasiGaji(lastRekap)" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">PPh 21</label>
+                    <input id="pph21Input" type="number" value="73893" oninput="renderEstimasiGaji(lastRekap)" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">+ Pendapatan Lain</label>
+                    <input id="lainPendapatanInput" type="number" value="0" oninput="renderEstimasiGaji(lastRekap)" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">- Potongan Lain</label>
+                    <input id="lainPotonganInput" type="number" value="0" oninput="renderEstimasiGaji(lastRekap)" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-teal-500">
+                </div>
+            </div>
+
+            <div id="estimasiOutput" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <!-- Rincian Harian -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4">
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-teal-400"></i> Rincian Harian
+            </div>
+            <div id="listBox" class="overflow-x-auto"></div>
+        </div>
+    </section>
+
+    <!-- Floating Bottom Dock -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-full p-1.5 shadow-2xl flex items-center gap-1">
+        <button id="dockCalendarBtn" onclick="switchTab('calendar')" class="px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 bg-teal-500 text-slate-950">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Kalender</span>
+        </button>
+        <button id="dockLeaveBtn" onclick="switchTab('leave')" class="px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-plane-departure"></i>
+            <span>Cuti</span>
+        </button>
+        <button id="dockPayrollBtn" onclick="handlePayrollTabClick()" class="hidden px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Gaji</span>
+        </button>
+    </nav>
 </div>
 
 <script>
@@ -190,8 +325,43 @@
     const DAY_NAMES = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
     const FULL_DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
-    // Container data libur nasional (akan di-load via Fetch)
-    let nationalHolidays = {};
+    const API_BASE = 'https://services-mobile.huabao-indonesia.com/api';
+    const LOGIN_URL = API_BASE + '/login';
+
+    const GAPOK = 3928000;
+    const TUNJ_TETAP = 700000;
+    const INSENTIF_HADIR_MAX = 390000;
+    const INSENTIF_KELUARGA = 150000;
+    const UPAH_JAM_LEMBUR = (GAPOK + TUNJ_TETAP) / 173;
+    const CONV_LEMBUR_12_JAM = 7.5;
+    const INSENTIF_MALAM_PER_HARI = 25000;
+
+    const POT_JHT_2 = 92560;
+    const POT_PENSIUN_1 = 46280;
+    const POT_BPJS_KS_1 = 46280;
+    const POT_BPJS_WAJIB = POT_JHT_2 + POT_PENSIUN_1 + POT_BPJS_KS_1;
+
+    const POT_IP_GAJI = 231400;
+    const POT_IP_INSENTIF = 7500;
+
+    // Fallback data dari holidays.json bila fetch file lokal gagal
+    const FALLBACK_HOLIDAYS = {
+        "2026-01-01": "Tahun Baru",
+        "2026-02-16": "Isra Mikraj",
+        "2026-03-19": "Nyepi",
+        "2026-03-31": "Idul Fitri",
+        "2026-04-01": "Idul Fitri",
+        "2026-05-01": "Hari Buruh",
+        "2026-05-14": "Kenaikan Isa Almasih",
+        "2026-05-27": "Idul Adha",
+        "2026-06-01": "Hari Lahir Pancasila",
+        "2026-08-17": "Hari Kemerdekaan",
+        "2026-08-25": "Maulid Nabi Muhammad (belum pasti)",
+        "2026-12-25": "Natal"
+    };
+
+    let nationalHolidays = { ...FALLBACK_HOLIDAYS };
+    let attendanceByDateMap = {};
 
     const SHIFT_PATTERNS = {
         A: ["M", "Off", "P"],
@@ -200,24 +370,449 @@
     };
 
     const THEMES = {
-        P: { bg: "bg-[#0d9488]", card: "bg-[#ccfbf1]", text: "text-[#0f766e]", name: "Pagi", time: "07:30 - 19:30", icon: "fa-sun", capsule: "badge-pagi" },
-        M: { bg: "bg-[#1e3a5f]", card: "bg-[#e0f2fe]", text: "text-[#1e3a5f]", name: "Malam", time: "19:30 - 07:30", icon: "fa-moon", capsule: "badge-malam" },
-        Off: { bg: "bg-[#e8635a]", card: "bg-[#fee2e2]", text: "text-[#991b1b]", name: "Libur", time: "Tidak ada jadwal", icon: "fa-bed", capsule: "badge-off" }
+        P: {
+            glow: "bg-teal-500",
+            card: "bg-gradient-to-br from-teal-500/20 via-slate-900 to-slate-900 border-teal-500/35",
+            badge: "bg-teal-500/20 text-teal-300 border-teal-500/30",
+            dot: "bg-teal-400",
+            accentText: "text-teal-300",
+            name: "Pagi",
+            time: "07:30 – 19:30",
+            icon: "fa-sun"
+        },
+        M: {
+            glow: "bg-indigo-500",
+            card: "bg-gradient-to-br from-indigo-500/20 via-slate-900 to-slate-900 border-indigo-500/35",
+            badge: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
+            dot: "bg-indigo-400",
+            accentText: "text-indigo-300",
+            name: "Malam",
+            time: "19:30 – 07:30",
+            icon: "fa-moon"
+        },
+        Off: {
+            glow: "bg-rose-500",
+            card: "bg-gradient-to-br from-rose-500/20 via-slate-900 to-slate-900 border-rose-500/35",
+            badge: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+            dot: "bg-rose-400",
+            accentText: "text-rose-300",
+            name: "Libur",
+            time: "Off Schedule",
+            icon: "fa-couch"
+        }
     };
 
     let currentDate = new Date();
+    let selectedDateKey = formatDateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
     let selectedShift = localStorage.getItem("selectedShift") || "A";
     const BASE_DATE_UTC = Date.UTC(2025, 4, 25);
 
-    // Fungsi Fetch JSON Libur Nasional
+    let authToken = sessionStorage.getItem("hrisToken") || null;
+    let currentUser = JSON.parse(sessionStorage.getItem("hrisUser") || "null");
+    let currentPeriode = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+    let lastRekap = null;
+
+    function formatDateKey(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function rp(n) {
+        return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    }
+
+    // Logika SPL mengacu langsung ke tanggal yang terdaftar di holidays.json
+    function evaluateHolidaySpl(dateKey, shiftOnHoliday, leaveLabel, apiRecord) {
+        const isRegisteredHoliday = Object.prototype.hasOwnProperty.call(nationalHolidays, dateKey);
+        if (!isRegisteredHoliday) {
+            return { isHoliday: false, eligible: false, label: "BUKAN LIBUR", reason: "" };
+        }
+
+        if (leaveLabel) {
+            return { isHoliday: true, eligible: false, label: `CUTI (${leaveLabel})`, reason: "Sedang cuti" };
+        }
+
+        const akt = apiRecord ? String(apiRecord.aktual ?? '').trim().toUpperCase() : '';
+        if (akt) {
+            if (["OFF", "L", "IP", "I", "S", "SK", "SAKIT", "A", "ALPHA", "CF", "CT"].includes(akt)) {
+                return { isHoliday: true, eligible: false, label: `NON-SPL (${akt})`, reason: `Aktual ${akt}` };
+            }
+            const jam = parseFloat(akt);
+            if (!isNaN(jam) && jam > 0) {
+                return { isHoliday: true, eligible: true, label: "SPL", reason: `Masuk ${akt} jam` };
+            }
+        }
+
+        const eligible = (shiftOnHoliday === "P" || shiftOnHoliday === "M");
+        return {
+            isHoliday: true,
+            eligible,
+            label: eligible ? "SPL" : "NON-SPL",
+            reason: eligible ? `Jadwal Shift ${shiftOnHoliday}` : "Jadwal OFF"
+        };
+    }
+
+    // ==================== AUTH ====================
+    function updateAuthUI() {
+        const iconEl = document.getElementById("authTopIcon");
+        const dotEl = document.getElementById("authOnlineDot");
+        const dockPayrollBtn = document.getElementById("dockPayrollBtn");
+        const topBtn = document.getElementById("authTopBtn");
+        const headerSub = document.getElementById("headerSub");
+
+        if (authToken && currentUser) {
+            iconEl.className = "fa-solid fa-user-check text-teal-300";
+            dotEl.classList.remove("hidden");
+            dockPayrollBtn.classList.remove("hidden");
+            topBtn.title = `${currentUser.name || currentUser.nik}`;
+            headerSub.textContent = `${currentUser.name || currentUser.nik} • Terhubung`;
+            document.getElementById("hrisUserName").textContent = currentUser.name || currentUser.nik || "Karyawan";
+            document.getElementById("hrisUserNik").textContent = currentUser.nik || "";
+        } else {
+            iconEl.className = "fa-solid fa-right-to-bracket";
+            dotEl.classList.add("hidden");
+            dockPayrollBtn.classList.add("hidden");
+            topBtn.title = "Login Slip & Absensi";
+            headerSub.textContent = "Jadwal & Cuti";
+        }
+    }
+
+    function openLoginModal() {
+        const modal = document.getElementById("loginModal");
+        document.getElementById("loginErrorBox").classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+
+    function closeLoginModal() {
+        const modal = document.getElementById("loginModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+    function handleAuthBtnClick() {
+        if (authToken && currentUser) switchTab('payroll');
+        else openLoginModal();
+    }
+
+    function handlePayrollTabClick() {
+        if (authToken && currentUser) switchTab('payroll');
+        else openLoginModal();
+    }
+
+    async function loginHris(username, password) {
+        const res = await fetch(LOGIN_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Accept': 'application/json',
+                'Origin': 'https://mobile.huabao-indonesia.com',
+                'Referer': 'https://mobile.huabao-indonesia.com/'
+            },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Login gagal');
+        const token = data.token || data.data?.token || data.access_token;
+        const user = data.user || data.data?.user || { name: username, nik: username };
+        if (!token) throw new Error('Token tidak ditemukan');
+        return { token, user };
+    }
+
+    function logoutHris() {
+        sessionStorage.removeItem("hrisToken");
+        sessionStorage.removeItem("hrisUser");
+        authToken = null;
+        currentUser = null;
+        attendanceByDateMap = {};
+        updateAuthUI();
+        switchTab('calendar');
+        renderCalendar();
+        showToast("Keluar dari akun.");
+    }
+
+    document.getElementById("hrisLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nik = document.getElementById("loginNik").value.trim();
+        const pass = document.getElementById("loginPass").value;
+        const btn = document.getElementById("loginSubmitBtn");
+        const errBox = document.getElementById("loginErrorBox");
+
+        errBox.classList.add("hidden");
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+
+        try {
+            const res = await loginHris(nik, pass);
+            authToken = res.token;
+            currentUser = res.user;
+            sessionStorage.setItem("hrisToken", authToken);
+            sessionStorage.setItem("hrisUser", JSON.stringify(currentUser));
+
+            closeLoginModal();
+            updateAuthUI();
+            switchTab('payroll');
+            showToast(`Masuk sebagai ${currentUser.name || currentUser.nik}`);
+        } catch (err) {
+            errBox.textContent = err.message;
+            errBox.classList.remove("hidden");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Masuk & Muat Data`;
+        }
+    });
+
+    // ==================== ABSENSI & GAJI ====================
+    function getRangeFromPeriode(periode) {
+        const [yStr, mStr] = periode.split('-');
+        let year = parseInt(yStr, 10);
+        let month = parseInt(mStr, 10);
+
+        let prevMonth = month - 1;
+        let prevYear = year;
+        if (prevMonth === 0) {
+            prevMonth = 12;
+            prevYear--;
+        }
+
+        const prevPeriode = `${prevYear}-${String(prevMonth).padStart(2, '0')}`;
+        const startDate = `${prevYear}-${String(prevMonth).padStart(2, '0')}-21`;
+        const endDate = `${year}-${String(month).padStart(2, '0')}-20`;
+
+        return { startDate, endDate, prevPeriode, currentPeriode: periode };
+    }
+
+    function shiftPeriode(deltaMonths) {
+        const [yStr, mStr] = currentPeriode.split('-');
+        const d = new Date(parseInt(yStr, 10), parseInt(mStr, 10) - 1 + deltaMonths, 1);
+        currentPeriode = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        document.getElementById('periodeInput').value = currentPeriode;
+        loadPeriode();
+    }
+
+    function onPeriodeChange(val) {
+        if (val) {
+            currentPeriode = val;
+            loadPeriode();
+        }
+    }
+
+    async function fetchAttendanceByMonth(ym) {
+        let results = [];
+        let page = 1;
+        let lastPage = 1;
+
+        do {
+            const res = await fetch(`${API_BASE}/attendance?periode=${ym}-01&page=${page}`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            if (!res.ok) break;
+            const json = await res.json();
+            if (Array.isArray(json.data)) {
+                results = results.concat(json.data);
+            }
+            lastPage = json.meta?.last_page || 1;
+            page++;
+        } while (page <= lastPage);
+
+        return results;
+    }
+
+    async function getAttendanceForRange(startDate, endDate, prevPeriode, periode) {
+        const [prevList, currList] = await Promise.all([
+            fetchAttendanceByMonth(prevPeriode),
+            fetchAttendanceByMonth(periode)
+        ]);
+
+        const byDate = {};
+        [...prevList, ...currList].forEach(item => {
+            if (item && item.date && item.date >= startDate && item.date <= endDate) {
+                byDate[item.date] = item;
+            }
+        });
+
+        return Object.keys(byDate).sort().map(date => byDate[date]);
+    }
+
+    function hitungRekapGaji(list) {
+        let hadir = 0, ip = 0, off = 0, sakit = 0, alpha = 0, cuti = 0;
+        let jamKerja = 0, convLembur = 0, malamHadir = 0;
+
+        list.forEach(item => {
+            const akt = String(item.aktual ?? '').trim();
+            let shiftRaw = String(item.shift ?? item.schedule ?? item.shift_code ?? item.jadwal ?? '').trim().toUpperCase();
+            if (!shiftRaw && item.date) {
+                const [yy, mm, dd] = item.date.split('-').map(Number);
+                const localSt = getShiftStatus(selectedShift, yy, mm - 1, dd);
+                if (localSt === 'M') shiftRaw = 'SM';
+                else if (localSt === 'P') shiftRaw = 'SP';
+            }
+            const isMalam = shiftRaw === 'SM' || shiftRaw === 'M' || shiftRaw.includes('MALAM');
+
+            if (akt === '12.00' || akt === '12') {
+                hadir++;
+                jamKerja += 12;
+                convLembur += CONV_LEMBUR_12_JAM;
+                if (isMalam) malamHadir++;
+            } else if (akt === 'IP' || akt === 'I') {
+                ip++;
+            } else if (akt === 'OFF' || akt === 'L') {
+                off++;
+            } else if (akt === 'SK' || akt === 'S' || akt === 'Sakit') {
+                sakit++;
+            } else if (akt === 'A' || akt === 'Alpha') {
+                alpha++;
+            } else if (akt === 'CF' || akt === 'CT') {
+                cuti++;
+            } else {
+                const jam = parseFloat(akt);
+                if (!isNaN(jam) && jam > 0) {
+                    hadir++;
+                    jamKerja += jam;
+                    if (jam >= 12) convLembur += CONV_LEMBUR_12_JAM;
+                    else if (jam > 8) convLembur += (jam - 8);
+                    if (isMalam) malamHadir++;
+                }
+            }
+        });
+
+        const upahLembur = convLembur * UPAH_JAM_LEMBUR;
+        const insentifMalam = malamHadir * INSENTIF_MALAM_PER_HARI;
+        const insentifHadir = Math.max(0, INSENTIF_HADIR_MAX - (ip * POT_IP_INSENTIF));
+        const potonganIp = ip * (POT_IP_GAJI + POT_IP_INSENTIF);
+
+        return {
+            hadir, ip, off, sakit, alpha, cuti,
+            jamKerja, convLembur, malamHadir,
+            upahLembur, insentifMalam, insentifHadir, potonganIp,
+            totalData: list.length
+        };
+    }
+
+    function renderEstimasiGaji(r) {
+        const box = document.getElementById('estimasiOutput');
+        if (!box || !r) return;
+
+        const potSakitPerHari = parseFloat(document.getElementById('potSakitPerHariInput')?.value || '0') || 0;
+        const potonganSakit = r.sakit * potSakitPerHari;
+        const pph21 = parseFloat(document.getElementById('pph21Input')?.value || '0') || 0;
+        const lainPendapatan = parseFloat(document.getElementById('lainPendapatanInput')?.value || '0') || 0;
+        const lainPotongan = parseFloat(document.getElementById('lainPotonganInput')?.value || '0') || 0;
+
+        const totalPendapatan = GAPOK + TUNJ_TETAP + INSENTIF_KELUARGA + r.insentifHadir + r.upahLembur + r.insentifMalam + lainPendapatan;
+        const totalPotongan = POT_BPJS_WAJIB + r.potonganIp + potonganSakit + pph21 + lainPotongan;
+        const gajiBersih = totalPendapatan - totalPotongan;
+
+        box.innerHTML = `
+            <div class="flex justify-between py-1 border-b border-slate-800/70"><span class="text-slate-400">Gapok + Tunj. Tetap</span><span class="font-semibold text-slate-200">${rp(GAPOK + TUNJ_TETAP)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-800/70"><span class="text-slate-400">Insentif Keluarga</span><span class="font-semibold text-slate-200">${rp(INSENTIF_KELUARGA)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-800/70"><span class="text-slate-400">Insentif Kehadiran</span><span class="font-semibold text-teal-300">${rp(r.insentifHadir)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-800/70"><span class="text-slate-400">Lembur (${r.convLembur} jam)</span><span class="font-semibold text-teal-300">${rp(r.upahLembur)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-800/70"><span class="text-slate-400">Insentif Malam (${r.malamHadir} hr)</span><span class="font-semibold text-teal-300">${rp(r.insentifMalam)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-800/70"><span class="text-slate-400">Pendapatan Lain</span><span class="font-semibold text-slate-200">${rp(lainPendapatan)}</span></div>
+            <div class="flex justify-between py-1.5 font-bold text-white"><span>Total Pendapatan</span><span>${rp(totalPendapatan)}</span></div>
+            <div class="flex justify-between py-1 border-t border-slate-800 text-rose-300"><span>Pot. BPJS & Pensiun</span><span>-${rp(POT_BPJS_WAJIB)}</span></div>
+            <div class="flex justify-between py-1 text-rose-300"><span>Pot. IP (${r.ip} hr)</span><span>-${rp(r.potonganIp)}</span></div>
+            <div class="flex justify-between py-1 text-rose-300"><span>Pot. Sakit (${r.sakit} hr)</span><span>-${rp(potonganSakit)}</span></div>
+            <div class="flex justify-between py-1 text-rose-300"><span>PPh 21 + Pot. Lain</span><span>-${rp(pph21 + lainPotongan)}</span></div>
+            <div class="mt-2 p-3.5 rounded-2xl bg-teal-500/15 border border-teal-500/35 flex items-center justify-between">
+                <span class="text-xs font-bold text-teal-200">Estimasi Bersih</span>
+                <span class="text-base font-extrabold text-teal-300">${rp(gajiBersih)}</span>
+            </div>
+        `;
+    }
+
+    async function loadPeriode() {
+        if (!authToken) return;
+        const pInput = document.getElementById('periodeInput');
+        if (pInput && !pInput.value) pInput.value = currentPeriode;
+
+        const { startDate, endDate, prevPeriode, currentPeriode: p } = getRangeFromPeriode(currentPeriode);
+        document.getElementById('rangeInfo').textContent = `${startDate} s/d ${endDate}`;
+        document.getElementById('rekapBox').innerHTML = `<div class="py-2 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat...</div>`;
+        document.getElementById('listBox').innerHTML = '';
+
+        try {
+            const list = await getAttendanceForRange(startDate, endDate, prevPeriode, p);
+            attendanceByDateMap = {};
+            list.forEach(item => {
+                if (item && item.date) attendanceByDateMap[item.date] = item;
+            });
+            renderCalendar();
+
+            const r = hitungRekapGaji(list);
+            lastRekap = r;
+
+            document.getElementById('rekapBox').innerHTML = `
+                <div class="grid grid-cols-4 gap-1.5 text-center mb-2">
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2">
+                        <div class="text-sm font-extrabold text-teal-400">${r.hadir}</div>
+                        <div class="text-[9px] font-bold text-slate-500">HADIR</div>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2">
+                        <div class="text-sm font-extrabold text-indigo-400">${r.convLembur}</div>
+                        <div class="text-[9px] font-bold text-slate-500">LEMBUR</div>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2">
+                        <div class="text-sm font-extrabold text-amber-400">${r.malamHadir}</div>
+                        <div class="text-[9px] font-bold text-slate-500">MALAM</div>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2">
+                        <div class="text-sm font-extrabold text-rose-400">${r.sakit}</div>
+                        <div class="text-[9px] font-bold text-slate-500">SAKIT</div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-400 text-center">
+                    IP: <b class="text-slate-200">${r.ip}</b> • Cuti: <b class="text-slate-200">${r.cuti}</b> • OFF: <b class="text-slate-200">${r.off}</b> • Jam: <b class="text-slate-200">${r.jamKerja}</b>
+                </div>
+            `;
+
+            renderEstimasiGaji(r);
+
+            if (list.length === 0) {
+                document.getElementById('listBox').innerHTML = `<div class="text-slate-500 text-xs italic text-center py-3">Belum ada data kehadiran.</div>`;
+                return;
+            }
+
+            const rowsHtml = list.map(item => `
+                <tr class="border-b border-slate-800/70">
+                    <td class="py-1.5 px-2 font-semibold text-slate-300">${escapeHtml(item.date)}</td>
+                    <td class="py-1.5 px-2 text-slate-500">${escapeHtml(item.shift || item.schedule || '-')}</td>
+                    <td class="py-1.5 px-2 font-extrabold text-teal-400">${escapeHtml(item.aktual ?? '-')}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('listBox').innerHTML = `
+                <table class="w-full text-left text-[11px]">
+                    <thead>
+                        <tr class="text-slate-500 uppercase text-[9px] border-b border-slate-800">
+                            <th class="py-1.5 px-2">Tanggal</th>
+                            <th class="py-1.5 px-2">Shift</th>
+                            <th class="py-1.5 px-2">Aktual</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            `;
+        } catch (e) {
+            document.getElementById('rekapBox').innerHTML = `<div class="text-rose-400 text-xs">Gagal memuat: ${escapeHtml(e.message)}</div>`;
+        }
+    }
+
+    // ==================== KALENDER & CUTI ====================
     async function loadHolidays() {
         try {
             const response = await fetch('holidays.json');
             if (!response.ok) throw new Error('Gagal memuat data libur');
-            nationalHolidays = await response.json();
+            const parsed = await response.json();
+            if (parsed && typeof parsed === 'object') {
+                nationalHolidays = parsed;
+            }
         } catch (error) {
-            console.error("Error loading holidays:", error);
-            nationalHolidays = {};
+            nationalHolidays = { ...FALLBACK_HOLIDAYS };
         } finally {
             renderCalendar();
         }
@@ -230,10 +825,10 @@
 
         msgEl.textContent = message;
         if (type === "danger") {
-            iconEl.className = "text-rose-400 text-lg";
+            iconEl.className = "text-rose-400 text-base";
             iconEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i>`;
         } else {
-            iconEl.className = "text-teal-400 text-lg";
+            iconEl.className = "text-teal-400 text-base";
             iconEl.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
         }
 
@@ -243,7 +838,7 @@
         setTimeout(() => {
             toast.classList.remove("opacity-100", "translate-y-0");
             toast.classList.add("opacity-0", "pointer-events-none", "-translate-y-4");
-        }, 3200);
+        }, 3000);
     }
 
     function getSavedLeaves() {
@@ -267,30 +862,44 @@
     function switchTab(tab) {
         const calTab = document.getElementById("calendarTab");
         const leaveTab = document.getElementById("leaveTab");
-        const monthNav = document.getElementById("monthNav");
+        const payrollTab = document.getElementById("payrollTab");
 
-        const btnCal = document.getElementById("tabCalendarBtn");
-        const btnLeave = document.getElementById("tabLeaveBtn");
+        const btnCal = document.getElementById("dockCalendarBtn");
+        const btnLeave = document.getElementById("dockLeaveBtn");
+        const btnPayroll = document.getElementById("dockPayrollBtn");
 
-        const activeClass = "px-4 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-800 shadow-sm whitespace-nowrap";
-        const inactiveClass = "px-4 py-1.5 rounded-xl text-xs font-bold transition text-white hover:bg-white/10 whitespace-nowrap";
+        const activeDock = "px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 bg-teal-500 text-slate-950";
+        const idleDock = "px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:text-white";
 
         calTab.classList.add("hidden");
         leaveTab.classList.add("hidden");
-        monthNav.classList.add("hidden");
+        payrollTab.classList.add("hidden");
 
-        btnCal.className = inactiveClass;
-        btnLeave.className = inactiveClass;
+        btnCal.className = idleDock;
+        btnLeave.className = idleDock;
+        if (!btnPayroll.classList.contains("hidden")) {
+            btnPayroll.className = idleDock;
+        }
 
         if (tab === 'calendar') {
             calTab.classList.remove("hidden");
-            monthNav.classList.remove("hidden");
-            btnCal.className = activeClass;
+            btnCal.className = activeDock;
         } else if (tab === 'leave') {
             leaveTab.classList.remove("hidden");
-            btnLeave.className = activeClass;
+            btnLeave.className = activeDock;
             renderManageLeaveList();
+        } else if (tab === 'payroll') {
+            payrollTab.classList.remove("hidden");
+            btnPayroll.classList.remove("hidden");
+            btnPayroll.className = activeDock;
+            document.getElementById('periodeInput').value = currentPeriode;
+            loadPeriode();
         }
+    }
+
+    function selectDay(key) {
+        selectedDateKey = key;
+        renderCalendar();
     }
 
     function renderDayNames() {
@@ -302,6 +911,7 @@
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
         const today = new Date();
+        const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
         document.getElementById("monthYear").textContent = `${MONTH_NAMES[month]} ${year}`;
 
@@ -313,96 +923,135 @@
         const currentTheme = THEMES[todayStatus] || THEMES.Off;
         const todayDayName = FULL_DAY_NAMES[today.getDay()];
 
-        document.getElementById("appBody").className = `text-slate-800 theme-transition min-h-screen select-none relative ${currentTheme.bg}`;
+        document.getElementById("ambientGlow").className = `pointer-events-none fixed -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[240px] rounded-full blur-[110px] opacity-25 transition-colors duration-500 z-0 ${currentTheme.glow}`;
 
-        // Hero Card Today
         const todayCard = document.getElementById("todayCard");
-        todayCard.className = `mx-4 -mt-6 rounded-2xl px-4 py-3 shadow-md border-2 border-white flex items-center justify-between z-20 theme-transition min-h-[80px] overflow-hidden ${currentTheme.card}`;
+        todayCard.className = `rounded-3xl p-4 border transition-all duration-300 ${currentTheme.card}`;
         todayCard.innerHTML = `
-            <div class="flex items-center gap-3">
-                <div class="text-center border-r border-slate-300/60 pr-3">
-                    <div class="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Hari Ini</div>
-                    <div class="text-2xl font-bold leading-none mt-0.5 ${currentTheme.text}">${today.getDate()}</div>
-                    <div class="text-[10px] font-bold uppercase tracking-wide ${currentTheme.text} mt-0.5">${todayDayName}</div>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-950/60 border border-white/10 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[9px] font-bold uppercase text-slate-400">${todayDayName.slice(0, 3)}</span>
+                        <span class="text-lg font-extrabold text-white leading-none">${today.getDate()}</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-extrabold text-white">Shift ${currentTheme.name}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${currentTheme.badge}">${selectedShift}</span>
+                        </div>
+                        <div class="text-xs text-slate-400 font-medium mt-0.5">${currentTheme.time}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-sm font-bold tracking-wide ${currentTheme.text}">SHIFT ${currentTheme.name.toUpperCase()}</div>
-                    <div class="text-[11px] font-medium text-slate-500">${currentTheme.time}</div>
+                <div class="w-10 h-10 rounded-2xl bg-slate-950/50 flex items-center justify-center ${currentTheme.accentText} text-base shrink-0">
+                    <i class="fa-solid ${currentTheme.icon}"></i>
                 </div>
             </div>
-            <i class="fa-solid ${currentTheme.icon} text-3xl opacity-20 ${currentTheme.text}"></i>
         `;
 
-        // Map Cuti
         const leaveDatesMap = {};
         leaves.forEach(l => {
             let cur = new Date(l.startDate);
             const end = new Date(l.endDate);
             while (cur <= end) {
-                const k = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+                const k = formatDateKey(cur.getFullYear(), cur.getMonth(), cur.getDate());
                 leaveDatesMap[k] = l.type === 'family' ? 'FV' : 'CUTI';
                 cur.setDate(cur.getDate() + 1);
             }
         });
 
-        // Grid Kalender
         let html = "";
         for (let i = 0; i < firstDay; i++) { html += `<div></div>`; }
 
         for (let d = 1; d <= daysInMonth; d++) {
             const status = getShiftStatus(selectedShift, year, month, d);
-            const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-            const isHoliday = !!nationalHolidays[dateKey];
+            const dateKey = formatDateKey(year, month, d);
+            const isHoliday = Object.prototype.hasOwnProperty.call(nationalHolidays, dateKey);
             const isLeave = leaveDatesMap[dateKey];
-            const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+            const apiRecord = attendanceByDateMap[dateKey];
+            const isToday = dateKey === todayKey;
+            const isSelected = dateKey === selectedDateKey;
 
             const statusTheme = THEMES[status] || THEMES.Off;
-            let statusName = status === "Off" ? "OFF" : status;
+            const shortLabel = isLeave ? isLeave : (status === "Off" ? "OFF" : status);
 
-            let textColor = "text-slate-700";
-            let bgCell = "bg-white";
-            let capsuleClass = statusTheme.capsule;
+            let cellStyle = "bg-slate-950/60 border border-slate-800/80 text-slate-200 hover:border-slate-700";
+            if (isHoliday) cellStyle = "bg-rose-500/10 border border-rose-500/30 text-rose-200";
+            if (isLeave) cellStyle = "bg-purple-500/15 border border-purple-500/30 text-purple-200";
+            if (isToday) cellStyle = "bg-slate-800 border border-teal-400/60 text-white";
+            if (isSelected) cellStyle += " ring-2 ring-teal-400/80";
 
-            if (isHoliday) { bgCell = "bg-rose-50"; textColor = "text-rose-600"; }
-            if (isLeave) { bgCell = "bg-purple-50"; textColor = "text-purple-700"; statusName = isLeave; capsuleClass = "badge-cuti"; }
-            if (isToday) { bgCell = currentTheme.bg; textColor = "text-white"; capsuleClass = "bg-white/30 text-white"; }
+            const dotColor = isLeave ? "bg-purple-400" : isHoliday ? "bg-rose-400" : statusTheme.dot;
+            const hasApiBadge = apiRecord && apiRecord.aktual;
 
             html += `
-                <div class="${bgCell} rounded-xl calendar-cell flex flex-col justify-between p-1 shadow-sm relative">
-                    <div class="text-xs font-bold ${textColor} text-center mt-0.5">${d}</div>
-                    <div class="w-full mt-auto mb-0.5 text-center">
-                        <span class="text-[8px] font-bold px-1 py-0.5 rounded-full block ${capsuleClass}">${statusName}</span>
+                <button type="button" onclick="selectDay('${dateKey}')" class="${cellStyle} rounded-2xl calendar-cell flex flex-col items-center justify-between p-1.5 relative">
+                    <span class="text-[11px] font-bold leading-none mt-0.5">${d}</span>
+                    <div class="flex items-center gap-1 mb-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                        <span class="text-[8px] font-extrabold tracking-tight text-slate-400">${shortLabel}</span>
                     </div>
-                </div>
+                    ${hasApiBadge ? `<span class="w-1 h-1 rounded-full bg-emerald-400 absolute top-1.5 right-1.5"></span>` : ''}
+                </button>
             `;
         }
         document.getElementById("calendarDates").innerHTML = html;
 
-        // Info Libur & SPL Bulan Ini
+        // Inspector Tanggal Terpilih
+        const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
+        const selObj = new Date(sy, sm - 1, sd);
+        const selStatus = getShiftStatus(selectedShift, sy, sm - 1, sd);
+        const selTheme = THEMES[selStatus] || THEMES.Off;
+        const selHoliday = nationalHolidays[selectedDateKey];
+        const selLeave = leaveDatesMap[selectedDateKey];
+        const selApi = attendanceByDateMap[selectedDateKey];
+        const selSpl = evaluateHolidaySpl(selectedDateKey, selStatus, selLeave, selApi);
+
+        const extraTags = [];
+        if (selLeave) extraTags.push(`<span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold">${selLeave}</span>`);
+        if (selHoliday) {
+            extraTags.push(`<span class="px-2 py-0.5 rounded-full ${selSpl.eligible ? 'bg-teal-500/20 text-teal-300' : 'bg-rose-500/20 text-rose-300'} text-[10px] font-bold">${escapeHtml(selSpl.label)}</span>`);
+        }
+        if (selApi && selApi.aktual) extraTags.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Akt: ${escapeHtml(selApi.aktual)}</span>`);
+
+        document.getElementById("selectedDateBar").innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full ${selTheme.dot} shrink-0"></span>
+                <span class="font-bold text-slate-200 truncate">${FULL_DAY_NAMES[selObj.getDay()]}, ${sd} ${MONTH_NAMES[sm - 1].slice(0, 3)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${selTheme.badge}">${selTheme.name}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">${extraTags.join('') || `<span class="text-[10px] text-slate-500">${selTheme.time}</span>`}</div>
+        `;
+
+        // Libur & SPL berdasarkan holidays.json
         const currentMonthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
         let holidayHtml = "";
         let foundHoliday = false;
 
-        Object.entries(nationalHolidays).sort().forEach(([date, name]) => {
-            if (date.startsWith(currentMonthKey)) {
+        Object.entries(nationalHolidays).sort().forEach(([dateKey, name]) => {
+            if (dateKey.startsWith(currentMonthKey)) {
                 foundHoliday = true;
-                const dayOnly = parseInt(date.split("-")[2], 10);
+                const dayOnly = parseInt(dateKey.split("-")[2], 10);
                 const shiftOnHoliday = getShiftStatus(selectedShift, year, month, dayOnly);
-                const isDapatSPL = (shiftOnHoliday === "P" || shiftOnHoliday === "M");
-                const shiftBadgeClass = shiftOnHoliday === "P" ? "badge-pagi" : shiftOnHoliday === "M" ? "badge-malam" : "badge-off";
+                const stTheme = THEMES[shiftOnHoliday] || THEMES.Off;
+                const leaveOnHoliday = leaveDatesMap[dateKey];
+                const apiOnHoliday = attendanceByDateMap[dateKey];
+                const splInfo = evaluateHolidaySpl(dateKey, shiftOnHoliday, leaveOnHoliday, apiOnHoliday);
 
-                const splBadge = isDapatSPL
-                    ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"><i class="fa-solid fa-check mr-0.5"></i>DAPAT SPL</span>`
-                    : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-solid fa-xmark mr-0.5"></i>TIDAK SPL</span>`;
+                const splBadge = splInfo.eligible
+                    ? `<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">${escapeHtml(splInfo.label)}</span>`
+                    : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">${escapeHtml(splInfo.label)}</span>`;
 
                 holidayHtml += `
-                    <div class="bg-slate-50/80 rounded-xl p-2 border border-slate-100 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <div class="bg-rose-100 text-rose-600 rounded-lg w-6 h-6 flex items-center justify-center text-xs font-bold">${dayOnly}</div>
-                            <div class="text-xs font-semibold text-slate-700 truncate max-w-[120px]">${name}</div>
+                    <div class="bg-slate-950/60 rounded-2xl px-3 py-2 border border-slate-800/80 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="bg-rose-500/15 border border-rose-500/30 text-rose-300 rounded-xl w-7 h-7 flex items-center justify-center text-xs font-extrabold shrink-0">${dayOnly}</div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(name)}</div>
+                                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(splInfo.reason)}</div>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1">
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${shiftBadgeClass}">${shiftOnHoliday === "Off" ? "OFF" : shiftOnHoliday}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${stTheme.badge}">${shiftOnHoliday === "Off" ? "OFF" : shiftOnHoliday}</span>
                             ${splBadge}
                         </div>
                     </div>
@@ -411,12 +1060,11 @@
         });
 
         if (!foundHoliday) {
-            holidayHtml = `<div class="text-slate-400 text-xs italic py-2 text-center bg-slate-50/50 rounded-xl border border-dashed border-slate-200">Tidak ada Libur Nasional bulan ini</div>`;
+            holidayHtml = `<div class="text-slate-500 text-xs italic py-2.5 text-center bg-slate-950/40 rounded-2xl border border-dashed border-slate-800">Tidak ada tanggal libur di holidays.json bulan ini</div>`;
         }
         document.getElementById("holidayList").innerHTML = holidayHtml;
     }
 
-    // Logic Cuti
     function toggleLeaveDurationInput() {
         const type = document.getElementById("leaveType").value;
         const container = document.getElementById("annualDurationContainer");
@@ -430,7 +1078,7 @@
         let duration = type === "family" ? 14 : parseInt(document.getElementById("inputLeaveDuration").value, 10);
 
         if (!startDateVal || isNaN(duration)) {
-            showToast("Pilih tanggal mulai & durasi cuti!", "danger");
+            showToast("Pilih tanggal mulai & durasi!", "danger");
             return;
         }
 
@@ -460,7 +1108,7 @@
         leaves.push(newLeave);
         saveLeaves(leaves);
 
-        showToast(`Cuti tersimpan! Masuk lagi: ${newLeave.returnDayName}, ${newLeave.returnDate}`);
+        showToast(`Masuk lagi: ${newLeave.returnDayName}, ${newLeave.returnDate}`);
     }
 
     function renderManageLeaveList() {
@@ -468,21 +1116,21 @@
         let html = "";
 
         if (leaves.length === 0) {
-            html = `<div class="text-slate-400 text-xs italic text-center py-4 bg-white rounded-xl border border-dashed border-slate-200">Belum ada jadwal cuti yang diajukan.</div>`;
+            html = `<div class="text-slate-500 text-xs italic text-center py-4 bg-slate-900 rounded-2xl border border-dashed border-slate-800">Belum ada cuti tersimpan.</div>`;
         } else {
             leaves.forEach(l => {
                 html += `
-                    <div class="bg-white p-3 rounded-2xl border border-slate-100 flex flex-col gap-1 shadow-sm">
+                    <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 flex flex-col gap-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">${l.typeName}</span>
-                            <button onclick="deleteLeave(${l.id})" class="text-rose-500 text-xs p-1 hover:bg-rose-50 rounded-lg">
+                            <span class="text-[11px] font-bold text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full">${escapeHtml(l.typeName)}</span>
+                            <button onclick="deleteLeave(${l.id})" class="text-rose-400 text-xs p-1.5 hover:bg-rose-500/10 rounded-lg">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
-                        <div class="text-xs text-slate-700 font-semibold mt-1">📅 ${l.startDate} s/d ${l.endDate}</div>
-                        <div class="text-[11px] text-teal-700 font-bold bg-teal-50 p-2 rounded-xl mt-1 flex items-center justify-between">
-                            <span>🛠️ Masuk Kembali:</span>
-                            <span>${l.returnDayName}, ${l.returnDate} (${l.returnShiftName})</span>
+                        <div class="text-xs text-slate-300 font-semibold mt-0.5">${l.startDate} s/d ${l.endDate}</div>
+                        <div class="text-[11px] text-teal-300 font-bold bg-teal-500/10 border border-teal-500/20 px-2.5 py-2 rounded-xl flex items-center justify-between">
+                            <span>Masuk Kembali</span>
+                            <span>${l.returnDayName}, ${l.returnDate} • ${l.returnShiftName}</span>
                         </div>
                     </div>
                 `;
@@ -495,18 +1143,20 @@
         let leaves = getSavedLeaves();
         leaves = leaves.filter(l => l.id !== id);
         saveLeaves(leaves);
-        showToast("Jadwal cuti telah dihapus.");
+        showToast("Jadwal cuti dihapus.");
     }
 
-    // Event Handlers
     document.getElementById("prevBtn").addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
     document.getElementById("nextBtn").addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
     document.getElementById("shiftSelect").addEventListener("change", (e) => { selectedShift = e.target.value; localStorage.setItem("selectedShift", selectedShift); renderCalendar(); });
 
-    // Init App
     document.getElementById("shiftSelect").value = selectedShift;
+    updateAuthUI();
     renderDayNames();
-    loadHolidays(); // Memuat data JSON lalu merender kalender
+    loadHolidays();
+    if (authToken && currentUser) {
+        loadPeriode();
+    }
 </script>
 </body>
 </html>
