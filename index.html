@@ -9,8 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ShiftKu">
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <meta id="metaThemeColor" name="theme-color" content="#ffffff">
     <link rel="apple-touch-icon" href="img/icon.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -59,14 +58,14 @@
         button { transition: all 0.2s ease; }
 
         .glass-panel {
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(226, 232, 240, 0.6);
+            border: 1px solid rgba(226, 232, 240, 0.7);
         }
         [data-theme="dark"] .glass-panel {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(51, 65, 85, 0.6);
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(51, 65, 85, 0.7);
         }
 
         .select-dark {
@@ -87,7 +86,7 @@
         }
 
         .calendar-cell { aspect-ratio: 1; }
-        
+
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
@@ -141,15 +140,49 @@
     </div>
 </div>
 
+<!-- Modal Peringatan Estimasi Gaji (Sebelum Login) -->
+<div id="payrollWarningModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onclick="if(event.target===this) closePayrollWarningModal()">
+    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] w-full max-w-sm rounded-3xl p-5 shadow-2xl fade-in">
+        <div class="flex items-start gap-3 mb-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-extrabold text-[var(--text-primary)] leading-snug">Perkiraan & Hitungan Manual</h3>
+                <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Informasi sebelum melihat halaman Gaji</p>
+            </div>
+            <button type="button" onclick="closePayrollWarningModal()" class="w-8 h-8 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center text-xs shrink-0">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-[var(--text-primary)] leading-relaxed space-y-2">
+            <p>
+                Perhitungan pada tab <b>Gaji</b> hanyalah <b>prediksi atau hitungan manual</b> berdasarkan komponen standar dan data kehadiran yang tersedia.
+            </p>
+            <p class="text-[var(--text-secondary)] text-[11px]">
+                Hasil estimasi ini bersifat perkiraan dan <b>mungkin tidak sesuai dengan slip gaji resmi</b>.
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-2 mt-4">
+            <button type="button" onclick="proceedLoginFromPayrollWarning()" class="w-full bg-teal-500 hover:bg-teal-600 text-white py-2.5 rounded-xl font-extrabold text-xs shadow-lg shadow-teal-500/20 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-right-to-bracket"></i> Login untuk Sinkron Data
+            </button>
+            <!-- <button type="button" onclick="closePayrollWarningModal()" class="w-full bg-[var(--bg-tertiary)] hover:opacity-90 text-[var(--text-primary)] py-2.5 rounded-xl font-bold text-xs">
+                Saya Mengerti, Tetap Lihat
+            </button> -->
+        </div>
+    </div>
+</div>
+
 <!-- Main Container -->
 <div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative z-10 pb-24">
 
     <!-- Top Header -->
     <header class="px-5 pt-5 pb-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 font-extrabold text-sm">
-                S
-            </div>
+            
             <div>
                 <div class="text-base font-extrabold tracking-tight text-[var(--text-primary)] leading-none">ShiftKu</div>
                 <div id="headerSub" class="text-[11px] font-medium text-[var(--text-secondary)] mt-0.5">Jadwal & Cuti</div>
@@ -163,14 +196,14 @@
                 <option value="C">SHIFT C</option>
             </select>
 
-            <!-- Theme Toggle -->
-            <button id="themeToggle" type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] text-xs hover:text-teal-500">
+            <!-- Theme Toggle (Preferensi User) -->
+            <button id="themeToggle" type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] text-xs hover:text-teal-500" title="Preferensi Tema">
                 <i id="themeIcon" class="fa-solid fa-moon"></i>
             </button>
 
             <!-- Auth / Profile Button -->
             <button id="authTopBtn" type="button" onclick="handleAuthBtnClick()" class="w-9 h-9 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] text-xs relative overflow-hidden">
-                <i id="authTopIcon"></i>
+                <span id="authTopIcon" class="w-full h-full flex items-center justify-center"></span>
                 <span id="authOnlineDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[var(--bg-secondary)]"></span>
             </button>
         </div>
@@ -183,11 +216,11 @@
 
         <!-- Month Switcher -->
         <div class="flex items-center justify-between px-1">
-            <button id="prevBtn" class="w-9 h-9 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:border-teal-500/50 flex items-center justify-center text-[var(--text-secondary)] text-xs">
+            <button id="prevBtn" type="button" class="w-9 h-9 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:border-teal-500/50 flex items-center justify-center text-[var(--text-secondary)] text-xs">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
             <div id="monthYear" class="text-sm font-extrabold tracking-wider uppercase text-[var(--text-primary)]"></div>
-            <button id="nextBtn" class="w-9 h-9 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:border-teal-500/50 flex items-center justify-center text-[var(--text-secondary)] text-xs">
+            <button id="nextBtn" type="button" class="w-9 h-9 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:border-teal-500/50 flex items-center justify-center text-[var(--text-secondary)] text-xs">
                 <i class="fa-solid fa-chevron-right"></i>
             </button>
         </div>
@@ -238,7 +271,7 @@
                 <input type="number" id="inputLeaveDuration" min="1" max="6" value="1" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl px-3.5 py-3 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-teal-500">
             </div>
 
-            <button onclick="calculateAndSaveLeave()" class="w-full bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-xl font-extrabold text-xs shadow-lg shadow-teal-500/15 mt-1">
+            <button type="button" onclick="calculateAndSaveLeave()" class="w-full bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-xl font-extrabold text-xs shadow-lg shadow-teal-500/15 mt-1">
                 <i class="fa-solid fa-plus mr-1"></i> Simpan ke Kalender
             </button>
         </div>
@@ -331,15 +364,15 @@
 
     <!-- Floating Bottom Dock -->
     <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-full p-1.5 shadow-xl flex items-center gap-1">
-        <button id="dockCalendarBtn" onclick="switchTab('calendar')" class="px-4 py-2.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 bg-teal-500 text-white shadow-md shadow-teal-500/20">
+        <button id="dockCalendarBtn" type="button" onclick="switchTab('calendar')" class="px-4 py-2.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 bg-teal-500 text-white shadow-md shadow-teal-500/20">
             <i class="fa-solid fa-calendar-days"></i>
             <span>Kalender</span>
         </button>
-        <button id="dockLeaveBtn" onclick="switchTab('leave')" class="px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]">
+        <button id="dockLeaveBtn" type="button" onclick="switchTab('leave')" class="px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]">
             <i class="fa-solid fa-plane-departure"></i>
             <span>Cuti</span>
         </button>
-        <button id="dockPayrollBtn" onclick="handlePayrollTabClick()" class="px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]">
+        <button id="dockPayrollBtn" type="button" onclick="handlePayrollTabClick()" class="px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]">
             <i class="fa-solid fa-wallet"></i>
             <span>Gaji</span>
         </button>
@@ -353,6 +386,8 @@
 
     const API_BASE = 'https://services-mobile.huabao-indonesia.com/api';
     const LOGIN_URL = API_BASE + '/login';
+    const HRIS_PHOTO_BASE = 'https://services-hris.huabao-indonesia.com/storage/employee/photos';
+    const THEME_STORAGE_KEY = "shiftku_user_theme";
 
     const GAPOK = 3928000;
     const TUNJ_TETAP = 700000;
@@ -382,6 +417,14 @@
 
     const SHIFT_PATTERNS = { A: ["M", "Off", "P"], B: ["Off", "P", "M"], C: ["P", "M", "Off"] };
 
+    function formatDateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+    function rp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+    function escapeHtml(str) { return String(str ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m])); }
+    function getInitials(name) {
+        const clean = String(name || 'U').trim();
+        return clean.split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
+    }
+
     let currentDate = new Date();
     let selectedDateKey = formatDateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
     let selectedShift = localStorage.getItem("selectedShift") || "A";
@@ -392,32 +435,60 @@
     let currentPeriode = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
     let lastRekap = null;
 
-    // --- THEME MANAGEMENT ---
+    // --- THEME MANAGEMENT (MURNI PREFERENSI USER) ---
+    function applyThemePreference(theme) {
+        const validTheme = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", validTheme);
+        const metaTheme = document.getElementById("metaThemeColor");
+        if (metaTheme) {
+            metaTheme.setAttribute("content", validTheme === "dark" ? "#0f172a" : "#ffffff");
+        }
+        updateThemeIcon(validTheme);
+    }
+
     function initTheme() {
-        const savedTheme = localStorage.getItem("theme") || "light";
-        document.documentElement.setAttribute("data-theme", savedTheme);
-        updateThemeIcon(savedTheme);
+        const savedPref = localStorage.getItem(THEME_STORAGE_KEY);
+        applyThemePreference(savedPref === "dark" ? "dark" : "light");
     }
 
     function toggleTheme() {
         const current = document.documentElement.getAttribute("data-theme");
-        const next = current === "light" ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("theme", next);
-        updateThemeIcon(next);
+        const next = current === "dark" ? "light" : "dark";
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+        applyThemePreference(next);
         renderCalendar();
+        showToast(next === "dark" ? "Tema gelap diaktifkan" : "Tema terang diaktifkan");
     }
 
     function updateThemeIcon(theme) {
         const icon = document.getElementById("themeIcon");
-        icon.className = theme === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun";
+        if (!icon) return;
+        icon.className = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
     }
 
-    // --- UTILS ---
-    function formatDateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
-    function rp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
-    function escapeHtml(str) { return String(str ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m])); }
-    function getInitials(name) { return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(); }
+    // --- MODAL PERINGATAN TAB GAJI ---
+    function openPayrollWarningModal() {
+        const modal = document.getElementById("payrollWarningModal");
+        if (!modal) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+
+    function closePayrollWarningModal() {
+        const modal = document.getElementById("payrollWarningModal");
+        if (!modal) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+    function proceedLoginFromPayrollWarning() {
+        closePayrollWarningModal();
+        openLoginModal();
+    }
+
+    function handlePayrollTabClick() {
+        switchTab('payroll');
+    }
 
     function evaluateHolidaySpl(dateKey, shiftOnHoliday, leaveLabel, apiRecord) {
         const isRegisteredHoliday = Object.prototype.hasOwnProperty.call(nationalHolidays, dateKey);
@@ -441,14 +512,28 @@
         const headerSub = document.getElementById("headerSub");
 
         if (authToken && currentUser) {
-            const initials = getInitials(currentUser.name || currentUser.nik || "User");
-            iconEl.innerHTML = `<div class="w-full h-full rounded-full bg-teal-500 text-white flex items-center justify-center text-[10px] font-bold">${initials}</div>`;
+            const displayName = currentUser.name || currentUser.nik || "User";
+            const initials = getInitials(displayName);
+            const nik = currentUser.nik || currentUser.username || "";
+            const photoUrl = nik ? `${HRIS_PHOTO_BASE}/${encodeURIComponent(nik)}.jpg` : "";
+
+            if (photoUrl) {
+                iconEl.innerHTML = `
+                    <img src="${escapeHtml(photoUrl)}"
+                         alt="${escapeHtml(displayName)}"
+                         class="w-full h-full object-cover rounded-full"
+                         onerror="this.outerHTML='<div class=\\'w-full h-full rounded-full bg-teal-500 text-white flex items-center justify-center text-[10px] font-bold\\'>${escapeHtml(initials)}</div>';">
+                `;
+            } else {
+                iconEl.innerHTML = `<div class="w-full h-full rounded-full bg-teal-500 text-white flex items-center justify-center text-[10px] font-bold">${escapeHtml(initials)}</div>`;
+            }
+
             dotEl.classList.remove("hidden");
             logoutBtn.classList.remove("hidden");
-            document.getElementById("authTopBtn").title = `${currentUser.name || currentUser.nik}`;
-            headerSub.textContent = `${currentUser.name || currentUser.nik} • Terhubung`;
-            document.getElementById("hrisUserName").textContent = currentUser.name || currentUser.nik || "Karyawan";
-            document.getElementById("hrisUserNik").textContent = currentUser.nik || "";
+            document.getElementById("authTopBtn").title = displayName;
+            headerSub.textContent = `${displayName} • Terhubung`;
+            document.getElementById("hrisUserName").textContent = displayName;
+            document.getElementById("hrisUserNik").textContent = nik || "";
         } else {
             iconEl.innerHTML = `<i class="fa-solid fa-user"></i>`;
             dotEl.classList.add("hidden");
@@ -476,10 +561,6 @@
     function handleAuthBtnClick() {
         if (authToken && currentUser) switchTab('payroll');
         else openLoginModal();
-    }
-
-    function handlePayrollTabClick() {
-        switchTab('payroll');
     }
 
     async function loginHris(username, password) {
@@ -657,16 +738,18 @@
     }
 
     async function loadPeriode() {
+        const pInput = document.getElementById('periodeInput');
+        if (pInput && !pInput.value) pInput.value = currentPeriode;
+        const { startDate, endDate, prevPeriode, currentPeriode: p } = getRangeFromPeriode(currentPeriode);
+        document.getElementById('rangeInfo').textContent = `${startDate} s/d ${endDate}`;
+
         if (!authToken) {
             document.getElementById('rekapBox').innerHTML = `<div class="text-center text-[var(--text-secondary)] text-xs py-4">Silakan login untuk memuat data kehadiran.</div>`;
             document.getElementById('listBox').innerHTML = '';
             renderEstimasiGaji(null);
             return;
         }
-        const pInput = document.getElementById('periodeInput');
-        if (pInput && !pInput.value) pInput.value = currentPeriode;
-        const { startDate, endDate, prevPeriode, currentPeriode: p } = getRangeFromPeriode(currentPeriode);
-        document.getElementById('rangeInfo').textContent = `${startDate} s/d ${endDate}`;
+
         document.getElementById('rekapBox').innerHTML = `<div class="py-2 text-center text-[var(--text-secondary)]"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat...</div>`;
         document.getElementById('listBox').innerHTML = '';
 
@@ -744,9 +827,11 @@
         return SHIFT_PATTERNS[shift][cycle];
     }
 
-    function switchTab(tab) {
-        localStorage.setItem("activeTab", tab);
-        
+    function switchTab(tab, options = {}) {
+        const allowedTabs = ['calendar', 'leave', 'payroll'];
+        const targetTab = allowedTabs.includes(tab) ? tab : 'calendar';
+        localStorage.setItem("activeTab", targetTab);
+
         document.getElementById("calendarTab").classList.add("hidden");
         document.getElementById("leaveTab").classList.add("hidden");
         document.getElementById("payrollTab").classList.add("hidden");
@@ -758,18 +843,22 @@
         document.getElementById("dockLeaveBtn").className = idleDock;
         document.getElementById("dockPayrollBtn").className = idleDock;
 
-        if (tab === 'calendar') {
+        if (targetTab === 'calendar') {
             document.getElementById("calendarTab").classList.remove("hidden");
             document.getElementById("dockCalendarBtn").className = activeDock;
-        } else if (tab === 'leave') {
+        } else if (targetTab === 'leave') {
             document.getElementById("leaveTab").classList.remove("hidden");
             document.getElementById("dockLeaveBtn").className = activeDock;
             renderManageLeaveList();
-        } else if (tab === 'payroll') {
+        } else if (targetTab === 'payroll') {
             document.getElementById("payrollTab").classList.remove("hidden");
             document.getElementById("dockPayrollBtn").className = activeDock;
             document.getElementById('periodeInput').value = currentPeriode;
             loadPeriode();
+
+            if (!authToken && !options.skipWarning) {
+                openPayrollWarningModal();
+            }
         }
     }
 
@@ -788,14 +877,13 @@
 
         const todayStatus = getShiftStatus(selectedShift, today.getFullYear(), today.getMonth(), today.getDate());
         const todayDayName = FULL_DAY_NAMES[today.getDay()];
-        
-        // Update ambient glow based on today's shift
+
         const glowMap = { P: "bg-emerald-400", M: "bg-blue-400", Off: "bg-rose-400" };
         document.getElementById("ambientGlow").className = `pointer-events-none fixed -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[240px] rounded-full blur-[100px] opacity-20 transition-colors duration-500 z-0 ${glowMap[todayStatus] || "bg-teal-400"}`;
 
         const todayCard = document.getElementById("todayCard");
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        
+
         let todayCardBg = "";
         if (todayStatus === "P") todayCardBg = isDark ? "bg-emerald-900/30 border-emerald-800" : "bg-emerald-50 border-emerald-200";
         else if (todayStatus === "M") todayCardBg = isDark ? "bg-blue-900/30 border-blue-800" : "bg-blue-50 border-blue-200";
@@ -824,7 +912,7 @@
                 </div>
                 <div class="w-10 h-10 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center ${isDark ? 'text-white' : textColorMap[todayStatus]} text-base shrink-0">
                     <i class="fa-solid ${iconMap[todayStatus]}"></i>
-                </div
+                </div>
             </div>
         `;
 
@@ -852,8 +940,7 @@
             const isSelected = dateKey === selectedDateKey;
 
             const shortLabel = isLeave ? isLeave : (status === "Off" ? "OFF" : status);
-            
-            // LOGIKA WARNA KONTAINER UTAMA
+
             let cellClass = "";
             if (isLeave) {
                 cellClass = isDark ? "bg-purple-900/40 text-purple-200 border-purple-700" : "bg-purple-100 text-purple-800 border-purple-200";
@@ -863,7 +950,7 @@
                 cellClass = isDark ? "bg-emerald-900/40 text-emerald-200 border-emerald-700" : "bg-emerald-100 text-emerald-800 border-emerald-200";
             } else if (status === "M") {
                 cellClass = isDark ? "bg-blue-900/40 text-blue-200 border-blue-700" : "bg-blue-100 text-blue-800 border-blue-200";
-            } else { // Off
+            } else {
                 cellClass = isDark ? "bg-rose-900/40 text-rose-200 border-rose-700" : "bg-rose-100 text-rose-800 border-rose-200";
             }
 
@@ -882,7 +969,6 @@
         }
         document.getElementById("calendarDates").innerHTML = html;
 
-        // Inspector Tanggal Terpilih
         const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
         const selObj = new Date(sy, sm - 1, sd);
         const selStatus = getShiftStatus(selectedShift, sy, sm - 1, sd);
@@ -907,7 +993,6 @@
             <div class="flex items-center gap-1 shrink-0">${extraTags.join('') || `<span class="text-[10px] text-[var(--text-secondary)]">Normal</span>`}</div>
         `;
 
-        // Libur & SPL
         const currentMonthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
         let holidayHtml = "";
         let foundHoliday = false;
@@ -1000,7 +1085,7 @@
                     <div class="bg-[var(--bg-secondary)] p-4 rounded-2xl border border-[var(--border-color)] flex flex-col gap-2 shadow-sm">
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-purple-700 bg-purple-100 border border-purple-200 px-2.5 py-0.5 rounded-full">${escapeHtml(l.typeName)}</span>
-                            <button onclick="deleteLeave(${l.id})" class="text-rose-500 text-xs p-1.5 hover:bg-rose-50 rounded-lg transition-colors"><i class="fa-solid fa-trash-can"></i></button>
+                            <button type="button" onclick="deleteLeave(${l.id})" class="text-rose-500 text-xs p-1.5 hover:bg-rose-50 rounded-lg transition-colors"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                         <div class="text-xs text-[var(--text-primary)] font-semibold mt-0.5">${l.startDate} s/d ${l.endDate}</div>
                         <div class="text-[11px] text-teal-700 font-bold bg-teal-50 border border-teal-200 px-3 py-2.5 rounded-xl flex items-center justify-between">
@@ -1035,14 +1120,12 @@
     }, { passive: true });
 
     function handleSwipe() {
-        const threshold = 50; // Jarak minimal geser (px)
+        const threshold = 50;
         if (touchEndX < touchStartX - threshold) {
-            // Geser Kiri -> Bulan Berikutnya
             currentDate.setMonth(currentDate.getMonth() + 1);
             renderCalendar();
         }
         if (touchEndX > touchStartX + threshold) {
-            // Geser Kanan -> Bulan Sebelumnya
             currentDate.setMonth(currentDate.getMonth() - 1);
             renderCalendar();
         }
@@ -1053,19 +1136,14 @@
     document.getElementById("nextBtn").addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
     document.getElementById("shiftSelect").addEventListener("change", (e) => { selectedShift = e.target.value; localStorage.setItem("selectedShift", selectedShift); renderCalendar(); });
 
-    // Start App
     initTheme();
     document.getElementById("shiftSelect").value = selectedShift;
     updateAuthUI();
     renderDayNames();
     loadHolidays();
-    
+
     const savedTab = localStorage.getItem("activeTab") || "calendar";
     switchTab(savedTab);
-    
-    if (authToken && currentUser) {
-        loadPeriode();
-    }
 </script>
 </body>
 </html>
