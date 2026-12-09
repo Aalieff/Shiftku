@@ -1142,8 +1142,9 @@
     renderDayNames();
     loadHolidays();
 
-    const savedTab = localStorage.getItem("activeTab") || "calendar";
-    switchTab(savedTab);
+    // Selalu buka aplikasi pada tab Kalender saat pertama kali dimuat.
+    // Tab terakhir tetap boleh disimpan saat navigasi, tetapi tidak dipakai saat startup.
+    switchTab("calendar");
 </script>
 </body>
 </html>
